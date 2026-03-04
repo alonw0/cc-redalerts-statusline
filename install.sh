@@ -1,20 +1,32 @@
 #!/usr/bin/env bash
 # install.sh — Install Oref Status Line for Claude Code
+# Works both from a cloned repo and via: curl -fsSL <url>/install.sh | bash
 set -e
 
 DEST="$HOME/.claude"
-REPO_DIR="$(cd "$(dirname "$0")" && pwd)"
+REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" 2>/dev/null && pwd || pwd)"
+BASE_URL="https://raw.githubusercontent.com/alonw0/cc-redalerts-statusline/main"
 
 echo "=== Oref Red Alert Status Line — Installer ==="
 echo ""
 
-# ── 1. Copy files ─────────────────────────────────────────────────────────────
-echo "Copying files to $DEST/ ..."
+# fetch <filename> — copy from local repo if present, otherwise download
+fetch() {
+    local name="$1"
+    if [[ -f "$REPO_DIR/$name" ]]; then
+        cp "$REPO_DIR/$name" "$DEST/$name"
+    else
+        curl -fsSL "$BASE_URL/$name" -o "$DEST/$name"
+    fi
+}
+
+# ── 1. Copy / download files ───────────────────────────────────────────────────
+echo "Installing files to $DEST/ ..."
 mkdir -p "$DEST"
-cp "$REPO_DIR/oref-poller.py"        "$DEST/"
-cp "$REPO_DIR/statusline-command.sh" "$DEST/"
-cp "$REPO_DIR/setup-city.sh"         "$DEST/"
-cp "$REPO_DIR/cities.json"           "$DEST/"
+fetch oref-poller.py
+fetch statusline-command.sh
+fetch setup-city.sh
+fetch cities.json
 chmod +x "$DEST/statusline-command.sh" "$DEST/setup-city.sh"
 echo "  ✓ oref-poller.py"
 echo "  ✓ statusline-command.sh"
@@ -74,5 +86,5 @@ echo "  • Restart Claude Code to activate the status line."
 echo "  • To change your city filter later: bash ~/.claude/setup-city.sh"
 echo "  • To disable temporarily:  touch ~/.claude/oref-disabled"
 echo "  • To re-enable:            rm ~/.claude/oref-disabled"
-echo "  • To uninstall:            bash $REPO_DIR/uninstall.sh"
+echo "  • To uninstall:            curl -fsSL $BASE_URL/uninstall.sh | bash"
 echo "=============================================="

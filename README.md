@@ -36,9 +36,15 @@ Real-time Pikud HaOref (Israeli Home Front Command) rocket alert notifications d
 
 ## Install / התקנה
 
+**One-liner:**
 ```bash
-git clone https://github.com/YOUR_USERNAME/oref-status-line.git
-cd oref-status-line
+curl -fsSL https://raw.githubusercontent.com/alonw0/cc-redalerts-statusline/main/install.sh | bash
+```
+
+**Or clone and run locally:**
+```bash
+git clone https://github.com/alonw0/cc-redalerts-statusline.git
+cd cc-redalerts-statusline
 bash install.sh
 ```
 
@@ -46,6 +52,7 @@ The installer will:
 1. Copy the scripts and city list to `~/.claude/`
 2. Add `statusLine.command` to `~/.claude/settings.json`
 3. Run the interactive city picker so you can filter to your area
+4. Ask whether to enable macOS notifications
 
 **Restart Claude Code** to activate the status line.
 
@@ -115,7 +122,7 @@ statusline-command.sh   ← called by Claude Code on every status-line render
 ## Uninstall / הסרה
 
 ```bash
-bash uninstall.sh
+curl -fsSL https://raw.githubusercontent.com/alonw0/cc-redalerts-statusline/main/uninstall.sh | bash
 ```
 
 This removes the installed files from `~/.claude/`, clears the `statusLine` key from `settings.json`, and stops the poller daemon. Your `~/.claude/oref-city` preference file is kept so reinstalling restores your city choice.
