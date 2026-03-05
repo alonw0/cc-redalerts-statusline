@@ -9,7 +9,7 @@ echo ""
 
 # ── 1. Remove installed files ─────────────────────────────────────────────────
 echo "Removing files from $DEST/ ..."
-for f in oref-poller.py statusline-command.sh setup-city.sh cities.json; do
+for f in oref-poller.py statusline-command.sh setup-city.sh cities.json oref-prompt-hook.sh; do
     if [[ -f "$DEST/$f" ]]; then
         rm "$DEST/$f"
         echo "  ✓ Removed $f"
@@ -33,16 +33,33 @@ else:
         except json.JSONDecodeError:
             print('  Warning: settings.json is malformed, skipping.')
             exit()
-    removed = False
+    changed = False
     if 'statusLine' in data:
         del data['statusLine']
-        removed = True
-    with open(path, 'w', encoding='utf-8') as f:
-        json.dump(data, f, indent=2, ensure_ascii=False)
-    if removed:
+        changed = True
         print('  ✓ statusLine key removed from settings.json')
     else:
         print('  - statusLine key was not present in settings.json')
+    # Remove oref-prompt-hook.sh entry from hooks.UserPromptSubmit (keep other hooks)
+    oref_cmd = 'bash ~/.claude/oref-prompt-hook.sh'
+    entries = data.get('hooks', {}).get('UserPromptSubmit', [])
+    filtered = [
+        e for e in entries
+        if not any(h.get('command') == oref_cmd for h in e.get('hooks', []))
+    ]
+    if len(filtered) != len(entries):
+        data.setdefault('hooks', {})['UserPromptSubmit'] = filtered
+        if not filtered:
+            del data['hooks']['UserPromptSubmit']
+        if not data.get('hooks'):
+            del data['hooks']
+        changed = True
+        print('  ✓ Prompt blocking hook removed from settings.json')
+    else:
+        print('  - Prompt blocking hook was not present in settings.json')
+    if changed:
+        with open(path, 'w', encoding='utf-8') as f:
+            json.dump(data, f, indent=2, ensure_ascii=False)
 PYEOF
 
 # ── 3. Stop the poller daemon if running ──────────────────────────────────────

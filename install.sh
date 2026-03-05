@@ -76,6 +76,46 @@ else
     echo "    To enable later:  touch ~/.claude/oref-notify"
 fi
 
+# ── 5. Prompt blocking ────────────────────────────────────────────────────────
+echo ""
+echo "=== Prompt Blocking ==="
+echo "Block new prompts during active TZEVA ADOM alerts?"
+echo "(Start a prompt with '--oref' to bypass for one message)"
+echo ""
+read -rp "Enable prompt blocking? [y/N] " _block_choice
+if [[ "$_block_choice" =~ ^[Yy]$ ]]; then
+    fetch oref-prompt-hook.sh
+    chmod +x "$DEST/oref-prompt-hook.sh"
+    python3 << 'PYEOF'
+import json, os
+path = os.path.expanduser('~/.claude/settings.json')
+data = {}
+if os.path.exists(path):
+    with open(path, encoding='utf-8') as f:
+        try:
+            data = json.load(f)
+        except json.JSONDecodeError:
+            pass
+hooks = data.setdefault('hooks', {})
+entries = hooks.setdefault('UserPromptSubmit', [])
+oref_cmd = 'bash ~/.claude/oref-prompt-hook.sh'
+# Check if already present to avoid duplicates
+already = any(
+    any(h.get('command') == oref_cmd for h in e.get('hooks', []))
+    for e in entries
+)
+if not already:
+    entries.append({'hooks': [{'type': 'command', 'command': oref_cmd}]})
+with open(path, 'w', encoding='utf-8') as f:
+    json.dump(data, f, indent=2, ensure_ascii=False)
+print('  ✓ Prompt blocking hook registered in settings.json')
+PYEOF
+    echo "    To disable later: remove the oref-prompt-hook.sh entry from ~/.claude/settings.json"
+else
+    echo "  - Prompt blocking disabled"
+    echo "    To enable later: re-run install.sh and choose [y]"
+fi
+
 # ── Done ──────────────────────────────────────────────────────────────────────
 echo ""
 echo "=============================================="

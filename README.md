@@ -53,6 +53,7 @@ The installer will:
 2. Add `statusLine.command` to `~/.claude/settings.json`
 3. Run the interactive city picker so you can filter to your area
 4. Ask whether to enable macOS notifications
+5. Ask whether to enable prompt blocking during active alerts
 
 **Restart Claude Code** to activate the status line.
 
@@ -71,6 +72,24 @@ bash ~/.claude/setup-city.sh
 - Choose **"ALL CITIES (no filter)"** to show alerts for the entire country
 
 The selected Hebrew city name is saved to `~/.claude/oref-city`. The status line reads this file on every render — no restart needed.
+
+---
+
+## Prompt blocking
+
+When enabled, the `UserPromptSubmit` hook checks the alert cache before each prompt is sent to Claude. If there is an **active TZEVA ADOM** (confirmed missile/rocket fire) in your filtered city, the prompt is blocked and a message is shown:
+
+```
+🔴 TZEVA ADOM: [city] — Blocked during active alert. Start with '--oref' to proceed.
+```
+
+**States that block:** ACTIVE only (confirmed missile fire). PREALERT and SAFE do not block.
+
+**Override:** Prefix any prompt with `--oref` to send it through immediately, bypassing the block for that one message.
+
+**Enable/disable after install:**
+- Enable: re-run `bash install.sh` and answer `y` to the prompt blocking question
+- Disable: remove the `oref-prompt-hook.sh` entry from `hooks.UserPromptSubmit` in `~/.claude/settings.json`
 
 ---
 
